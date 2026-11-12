@@ -51,7 +51,7 @@ services:
       APP_STORAGE_S3_BUCKET: ${APP_STORAGE_S3_BUCKET:-}
       APP_STORAGE_S3_REGION: ${APP_STORAGE_S3_REGION:-ap-south-1}
       # Password-reset OTP is logged (no SMTP configured for the demo).
-      APP_PASSWORD_RESET_EXPOSE_OTP: ${EXPOSE_OTP:-true}
+      APP_PASSWORD_RESET_EXPOSE_OTP: ${EXPOSE_OTP:-false}
     volumes:
       - app-uploads:/app/data/uploads
     expose:
