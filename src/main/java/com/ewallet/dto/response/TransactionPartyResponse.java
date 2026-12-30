@@ -21,5 +21,7 @@ public class TransactionPartyResponse {
         private String username;
         private String firstName;
         private String lastName;
+        /** They deleted their account, so they can't be paid again. */
+        private boolean closed;
     }
 }
