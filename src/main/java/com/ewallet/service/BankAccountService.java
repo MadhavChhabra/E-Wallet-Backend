@@ -56,6 +56,7 @@ public class BankAccountService {
     @Transactional(readOnly = true)
     public BankAccountResponse findByIban(String iban) {
         BankAccount account = bankAccountRepository.findByIbanWithUser(iban)
+                .filter(found -> !found.getUser().isClosed())
                 .orElseThrow(() -> new NoSuchElementFoundException(NOT_FOUND_BankAccount));
         assertAccountOwnedByCurrentUser(account);
         return bankAccountResponseMapper.toDto(account);
@@ -255,6 +256,10 @@ public class BankAccountService {
         BankAccount toAccount = fromFirst ? second : first;
 
         assertAccountOwnedByCurrentUser(fromAccount);
+        if (toAccount.getUser().isClosed()) {
+            // Money sent here could never be used or returned.
+            throw new NoSuchElementFoundException(NOT_FOUND_BankAccount);
+        }
 
         if (fromAccount.getBalance().compareTo(request.getAmount()) < 0) {
             throw new InsufficientFundsException(FUNDS_CANNOT_BELOW_ZERO);
