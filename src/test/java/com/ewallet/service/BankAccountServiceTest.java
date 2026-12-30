@@ -6,6 +6,7 @@ import com.ewallet.dto.request.TransactionRequest;
 import com.ewallet.dto.response.CommandResponse;
 import com.ewallet.exception.InsufficientFundsException;
 import com.ewallet.model.BankAccount;
+import com.ewallet.model.Role;
 import com.ewallet.model.User;
 import com.ewallet.repository.BankAccountRepository;
 import com.ewallet.security.CurrentUserService;
@@ -184,6 +185,7 @@ class BankAccountServiceTest {
     private BankAccount accountWithBalance(String iban, BigDecimal balance, Long userId) {
         User user = new User();
         user.setId(userId);
+        user.addRole(new Role()); // only closed accounts have none
 
         BankAccount account = new BankAccount();
         account.setId(1L);
