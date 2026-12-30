@@ -14,7 +14,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -39,7 +38,6 @@ public class DemoService {
 
     private final UserRepository userRepository;
     private final RoleService roleService;
-    private final PasswordEncoder passwordEncoder;
     private final BankAccountService bankAccountService;
     private final AuthService authService;
 
@@ -48,12 +46,10 @@ public class DemoService {
 
     public DemoService(UserRepository userRepository,
                        RoleService roleService,
-                       PasswordEncoder passwordEncoder,
                        BankAccountService bankAccountService,
                        AuthService authService) {
         this.userRepository = userRepository;
         this.roleService = roleService;
-        this.passwordEncoder = passwordEncoder;
         this.bankAccountService = bankAccountService;
         this.authService = authService;
     }
@@ -87,7 +83,7 @@ public class DemoService {
         user.setEmail("demo_" + suffix + "@ewallet.demo");
         user.setFirstName("Demo");
         user.setLastName("User");
-        user.setPassword(passwordEncoder.encode(UUID.randomUUID().toString()));
+        user.setPassword(User.NO_PASSWORD);
         Set<Role> roles = new HashSet<>(roleService.getReferenceByTypeIsIn(Set.of(RoleType.ROLE_USER)));
         user.setRoles(roles);
         return userRepository.save(user);
