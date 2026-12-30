@@ -11,6 +11,8 @@ public interface CardRepository extends JpaRepository<Card, Long> {
 
     List<Card> findByUserId(Long userId);
 
+    void deleteByUserId(Long userId);
+
     boolean existsByUserIdAndLast4AndExpiryMonthAndExpiryYear(
             Long userId, String last4, int expiryMonth, int expiryYear);
 }

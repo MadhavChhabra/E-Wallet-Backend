@@ -1,6 +1,7 @@
 package com.ewallet.controller;
 
 import com.ewallet.dto.request.ChangePasswordRequest;
+import com.ewallet.dto.request.DeleteAccountRequest;
 import com.ewallet.dto.request.ProfileImageRequest;
 import com.ewallet.dto.response.ApiResponse;
 import com.ewallet.dto.response.UserResponse;
@@ -45,5 +46,12 @@ public class UserController {
             @Valid @RequestBody ChangePasswordRequest request) {
         userService.changePassword(request.getCurrentPassword(), request.getNewPassword());
         return ResponseEntity.ok(new ApiResponse<>(Instant.now(clock).toEpochMilli(), SUCCESS));
+    }
+
+    @PreAuthorize("hasAuthority('ROLE_USER')")
+    @DeleteMapping("/me")
+    public ResponseEntity<Void> deleteAccount(@RequestBody(required = false) DeleteAccountRequest request) {
+        userService.deleteAccount(request == null ? null : request.getPassword());
+        return ResponseEntity.noContent().build();
     }
 }

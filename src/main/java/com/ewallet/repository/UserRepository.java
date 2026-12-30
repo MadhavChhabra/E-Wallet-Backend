@@ -16,4 +16,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
     boolean existsByUsernameIgnoreCase(String name);
 
     boolean existsByEmailIgnoreCase(String email);
+
+    boolean existsByProfileImageFilename(String filename);
 }
