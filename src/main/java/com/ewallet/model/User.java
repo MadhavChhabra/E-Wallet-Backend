@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.BatchSize;
 
 import java.util.HashSet;
 import java.util.List;
@@ -17,6 +18,12 @@ import java.util.Set;
 // MySQL (same table as before) and "user" on H2, where USER is a reserved word.
 @Table(name = "`user`")
 public class User {
+
+    /**
+     * Stored instead of a hash for users who never chose a password (Google and demo sign-ins), and
+     * for closed ones. It is not a valid BCrypt hash, so no password ever matches it.
+     */
+    public static final String NO_PASSWORD = "!";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -46,12 +53,23 @@ public class User {
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<RefreshToken> refreshTokens;
 
+    // Batched because a page of payments asks whether each other person's account is closed.
+    @BatchSize(size = 50)
     @ManyToMany(cascade = CascadeType.MERGE)
     @JoinTable(name = "user_role",
             joinColumns = @JoinColumn(name = "user_id", referencedColumnName = "id", nullable = false),
             inverseJoinColumns = @JoinColumn(name = "role_id", referencedColumnName = "id")
     )
     private Set<Role> roles = new HashSet<>();
+
+    public boolean hasPassword() {
+        return !NO_PASSWORD.equals(password);
+    }
+
+    /** Closing an account takes every role away, so nobody can act as this user again. */
+    public boolean isClosed() {
+        return roles.isEmpty();
+    }
 
     public void addBankAccount(BankAccount bankAccount) {
         bankAccounts.add(bankAccount);

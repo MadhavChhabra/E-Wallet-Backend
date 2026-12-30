@@ -12,7 +12,6 @@ import com.google.api.client.json.gson.GsonFactory;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -23,7 +22,6 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.UUID;
 
 /**
  * "Sign in with Google". The client obtains a Google ID token via the Google
@@ -38,7 +36,6 @@ public class GoogleAuthService {
 
     private final UserRepository userRepository;
     private final RoleService roleService;
-    private final PasswordEncoder passwordEncoder;
     private final AuthService authService;
 
     @Value("${app.oauth.google.enabled:false}")
@@ -51,11 +48,9 @@ public class GoogleAuthService {
 
     public GoogleAuthService(UserRepository userRepository,
                              RoleService roleService,
-                             PasswordEncoder passwordEncoder,
                              AuthService authService) {
         this.userRepository = userRepository;
         this.roleService = roleService;
-        this.passwordEncoder = passwordEncoder;
         this.authService = authService;
     }
 
@@ -99,9 +94,8 @@ public class GoogleAuthService {
         user.setUsername(generateUniqueUsername(email));
         user.setFirstName(firstName);
         user.setLastName(lastName);
-        // Federated accounts have no local password; set a random one so the
-        // column is populated. They can set a password later via reset-by-OTP.
-        user.setPassword(passwordEncoder.encode(UUID.randomUUID().toString()));
+        // They can set a password later via reset-by-OTP.
+        user.setPassword(User.NO_PASSWORD);
 
         List<Role> roles = roleService.getReferenceByTypeIsIn(Set.of(RoleType.ROLE_USER));
         user.setRoles(new HashSet<>(roles));
