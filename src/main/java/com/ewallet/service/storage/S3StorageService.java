@@ -14,6 +14,7 @@ import org.springframework.web.server.ResponseStatusException;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
@@ -70,6 +71,11 @@ public class S3StorageService extends AbstractStorageService {
         } catch (NoSuchKeyException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "File not found");
         }
+    }
+
+    @Override
+    protected void remove(String filename) {
+        s3.deleteObject(DeleteObjectRequest.builder().bucket(bucket).key(filename).build());
     }
 
     @PreDestroy

@@ -54,9 +54,16 @@ public abstract class AbstractStorageService implements StorageService {
         return read(sanitize(filename));
     }
 
+    @Override
+    public void delete(String filename) {
+        remove(sanitize(filename));
+    }
+
     protected abstract void write(String filename, MultipartFile file);
 
     protected abstract Resource read(String filename);
+
+    protected abstract void remove(String filename);
 
     /** Rejects path traversal / directory separators in a stored filename. */
     protected String sanitize(String filename) {

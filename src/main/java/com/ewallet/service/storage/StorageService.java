@@ -15,4 +15,7 @@ public interface StorageService {
 
     /** Loads a previously stored file by its opaque filename. */
     Resource load(String filename);
+
+    /** Removes a stored file. Does nothing if it is already gone. */
+    void delete(String filename);
 }
