@@ -1,7 +1,6 @@
 name: Deploy Backend (EC2)
 
-# Manual by default (deploy when you choose). Flip to `push: branches: [main]`
-# once you're comfortable with continuous deployment.
+# Run by hand. The server checks for a new image every 5 minutes (see DEPLOYMENT.md).
 on:
   workflow_dispatch:
 
@@ -43,24 +42,3 @@ jobs:
             ${{ steps.img.outputs.image }}:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-
-  deploy:
-    needs: build-and-push
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - name: Roll out on EC2 over SSH
-        uses: appleboy/ssh-action@v1
-        with:
-          host: ${{ secrets.EC2_HOST }}
-          username: ${{ secrets.EC2_USER }}
-          key: ${{ secrets.EC2_SSH_KEY }}
-          # Fail fast instead of hanging if the box is unreachable.
-          timeout: 60s
-          command_timeout: 10m
-          script: |
-            set -e
-            cd ~/ewallet
-            docker compose pull
-            docker compose up -d
-            docker image prune -f
