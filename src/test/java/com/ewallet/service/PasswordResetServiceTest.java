@@ -62,7 +62,7 @@ class PasswordResetServiceTest {
 
         assertThat(otp).isNull();
         verify(tokenRepository, never()).save(any());
-        verifyNoInteractions(mailService);
+        verify(mailService, never()).sendAfterCommit(any(), any(), any());
     }
 
     @Test
@@ -84,7 +84,29 @@ class PasswordResetServiceTest {
         assertThat(saved.getExpiresAt()).isAfter(Instant.now());
         assertThat(saved.isConsumed()).isFalse();
 
-        verify(mailService).send(eq("user@example.com"), anyString(), anyString());
+        verify(mailService).sendAfterCommit(eq("user@example.com"), anyString(), contains(otp));
+    }
+
+    @Test
+    void requestReset_demoUser_sendsNothing() {
+        User user = new User();
+        user.setEmail("demo_1@ewallet.demo");
+        when(userRepository.findByEmailIgnoreCase("demo_1@ewallet.demo")).thenReturn(Optional.of(user));
+
+        assertThat(service.requestReset("demo_1@ewallet.demo")).isNull();
+
+        verify(mailService, never()).sendAfterCommit(any(), any(), any());
+    }
+
+    @Test
+    void requestReset_withoutEmailSetUp_saysSoInsteadOfPretending() {
+        ReflectionTestUtils.setField(service, "exposeOtp", false);
+
+        assertThatThrownBy(() -> service.requestReset("user@example.com"))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
+                        ex -> assertThat(ex.getStatusCode().value()).isEqualTo(503));
+
+        verifyNoInteractions(userRepository, tokenRepository);
     }
 
     @Test
