@@ -21,10 +21,7 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/**
- * Manages saved payment cards. Card data is tokenized and masked on save — no
- * PAN or CVV is ever persisted.
- */
+/** Saved cards. The full number and CVV are never stored. */
 @Slf4j(topic = "CardService")
 @Service
 @RequiredArgsConstructor

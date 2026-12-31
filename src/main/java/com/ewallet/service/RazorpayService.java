@@ -29,12 +29,8 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 
 /**
- * Server-side Razorpay integration for wallet top-ups (TEST mode).
- *
- * <p>Flow: {@code createOrder} → client opens Razorpay Checkout → client posts
- * the signed result to {@code verifyPayment}. The signature is verified with the
- * secret key server-side (never trusting the client), and only then is the
- * wallet credited. Crediting is idempotent on the Razorpay payment id.
+ * Adding money with Razorpay. The wallet is only credited after the signature is
+ * checked here, and only once per payment.
  */
 @Slf4j(topic = "RazorpayService")
 @Service
@@ -133,7 +129,7 @@ public class RazorpayService {
             throw new AccessDeniedException("You do not have access to this payment order");
         }
 
-        // Already processed — return the recorded result (idempotent).
+        // Already done, return the same result.
         if (order.getStatus() == PaymentStatus.PAID) {
             return toResponse(order);
         }
@@ -148,7 +144,7 @@ public class RazorpayService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Payment signature verification failed");
         }
 
-        // Credit the wallet, idempotent on the payment id.
+        // Credit the wallet once per payment id.
         CommandResponse tx = bankAccountService.topUp(
                 order.getTargetIban(), order.getAmount(), request.getRazorpayPaymentId());
 
@@ -166,11 +162,8 @@ public class RazorpayService {
     }
 
     /**
-     * Authoritative, idempotent crediting path driven by Razorpay webhooks
-     * (e.g. {@code payment.captured}). This is the source of truth: even if the
-     * client never calls {@code /verify} (app closed, network dropped), a
-     * captured payment still credits the wallet exactly once. The raw request
-     * body is HMAC-verified against the configured webhook secret.
+     * Called by Razorpay when a payment is captured, so the money still arrives if the
+     * app was closed before it could confirm.
      */
     @Transactional
     public void handleWebhook(String payload, String signature) {

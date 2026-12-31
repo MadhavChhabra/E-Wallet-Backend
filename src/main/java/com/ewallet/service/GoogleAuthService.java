@@ -24,11 +24,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * "Sign in with Google". The client obtains a Google ID token via the Google
- * Sign-In SDK and posts it here; the token is verified server-side against
- * Google's public keys (signature, expiry, and audience), and only then do we
- * find-or-create the local user and issue our own JWTs. The client never sends
- * a password and we never trust unverified claims.
+ * Sign in with Google. Checks the ID token from the app with Google, then finds or
+ * creates the user and returns our own tokens.
  */
 @Slf4j(topic = "GoogleAuthService")
 @Service

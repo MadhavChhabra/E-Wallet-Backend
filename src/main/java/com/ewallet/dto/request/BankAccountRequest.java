@@ -7,13 +7,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
-/**
- * Data Transfer Object for BankAccount request.
- *
- * <p>There is no balance here on purpose: an account opens empty and its balance changes only
- * through money operations. Older clients that still send {@code balance} are fine, since unknown
- * JSON fields are ignored.
- */
+/** No balance here on purpose. Accounts open empty and only change through payments. */
 @Data
 public class BankAccountRequest {
 

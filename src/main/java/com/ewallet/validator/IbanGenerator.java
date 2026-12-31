@@ -2,12 +2,7 @@ package com.ewallet.validator;
 
 import java.security.SecureRandom;
 
-/**
- * Generates IBANs that pass this application's {@link IbanValidator} — used for
- * seeding demo data. Rather than reimplement the check-digit maths, it derives
- * the two check digits by testing candidates against the real validator, so the
- * output is guaranteed valid regardless of the validator's exact algorithm.
- */
+/** Makes valid IBANs for the demo by trying check digits until the validator accepts one. */
 public final class IbanGenerator {
 
     private static final SecureRandom RANDOM = new SecureRandom();

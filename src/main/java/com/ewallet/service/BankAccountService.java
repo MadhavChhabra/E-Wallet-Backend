@@ -85,11 +85,7 @@ public class BankAccountService {
         return open(request, BigDecimal.ZERO);
     }
 
-    /**
-     * Server-side seeding only (the one-click demo): opens an account with a balance the server
-     * chose, recorded as an INITIAL_DEPOSIT so reconciliation still balances. No controller calls
-     * this, so no client can pick its own balance.
-     */
+    /** Opens an account with money already in it. Only used for the demo, no endpoint calls it. */
     @Transactional
     public CommandResponse createWithOpeningBalance(BankAccountRequest request, BigDecimal openingBalance) {
         if (openingBalance == null || openingBalance.signum() < 0) {
@@ -155,12 +151,7 @@ public class BankAccountService {
                 });
     }
 
-    /**
-     * Credits a wallet from a successfully verified external top-up (e.g. a
-     * Razorpay payment). Ownership of the target account is enforced, and the
-     * operation is made idempotent on the payment reference so a duplicated
-     * gateway callback cannot credit the wallet twice.
-     */
+    /** Adds money after a verified Razorpay payment, once per payment reference. */
     @Transactional
     public CommandResponse topUp(String iban, BigDecimal amount, String idempotencyKey) {
         return idempotencyService.execute(
@@ -172,10 +163,8 @@ public class BankAccountService {
     }
 
     /**
-     * Credits a wallet from a trusted server-side event (e.g. a verified Razorpay
-     * webhook) where there is no authenticated user in context. Ownership was
-     * already bound when the payment order was created, so it is not re-checked
-     * here; the caller supplies the owning user id for idempotency and audit.
+     * Same, but from the webhook, where nobody is logged in. The owner was already checked
+     * when the order was created.
      */
     @Transactional
     public CommandResponse systemTopUp(String iban, BigDecimal amount, String idempotencyKey, Long userId) {

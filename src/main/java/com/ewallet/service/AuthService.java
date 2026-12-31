@@ -101,11 +101,7 @@ public class AuthService {
         return CommandResponse.builder().id(user.getId()).build();
     }
 
-    /**
-     * Issues a fresh access + refresh token pair for an already-authenticated
-     * user (e.g. after a federated Google login). Mirrors what {@link #login}
-     * returns so the client handles both paths identically.
-     */
+    /** Returns new tokens for a user who is already verified, like after Google sign in. */
     @Transactional
     public JwtResponse issueTokensForUser(User user) {
         UserDetailsImpl userDetails = (UserDetailsImpl) userDetailsService.loadUserByUsername(user.getUsername());
@@ -141,11 +137,7 @@ public class AuthService {
         refreshTokenRepo.save(refreshTokenEntity);
     }
 
-    /**
-     * Exchanges a valid refresh token for a fresh access token. The refresh token
-     * is rotated: the presented token is revoked and a new one is issued, so a
-     * leaked token cannot be replayed after it has been used once.
-     */
+    /** Returns new tokens and cancels the old refresh token, so each one works only once. */
     @Transactional
     public JwtResponse getAccessTokenUsingRefreshToken(String authorizationHeader) {
         if (authorizationHeader == null || !authorizationHeader.startsWith("Bearer ")) {
@@ -187,11 +179,7 @@ public class AuthService {
                 .build();
     }
 
-    /**
-     * Revokes every active refresh token for the authenticated user. The stateless
-     * access token remains valid until it expires (short-lived), but the session
-     * can no longer be refreshed.
-     */
+    /** Cancels all the user's refresh tokens. The access token still works until it expires. */
     @Transactional
     public void logout() {
         Long currentUserId = currentUserService.getCurrentUserId();

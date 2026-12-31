@@ -3,11 +3,7 @@ package com.ewallet.service.storage;
 import org.springframework.core.io.Resource;
 import org.springframework.web.multipart.MultipartFile;
 
-/**
- * Abstraction over image storage. Implementations persist an uploaded file under
- * an opaque, random filename and can load it back as a {@link Resource}. The
- * active implementation is selected by {@code app.storage.type} (local | s3).
- */
+/** Where photos are kept, on disk or in S3 (app.storage.type). */
 public interface StorageService {
 
     /** Validates and stores the file, returning the generated opaque filename. */

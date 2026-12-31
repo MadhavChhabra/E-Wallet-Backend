@@ -21,11 +21,7 @@ import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
 import java.io.IOException;
 
-/**
- * S3-backed storage. Active when {@code app.storage.type=s3}. Credentials are
- * resolved from the default AWS provider chain (environment variables locally,
- * or the EC2 instance role in production) — never hard-coded.
- */
+/** Keeps photos in S3. Used when app.storage.type=s3. */
 @Slf4j(topic = "S3StorageService")
 @Service
 @ConditionalOnProperty(name = "app.storage.type", havingValue = "s3")

@@ -2,11 +2,7 @@ package com.ewallet.dto.response;
 
 import lombok.Data;
 
-/**
- * One side of a transaction as the other party may see it: enough to say who the money went to or
- * came from, never their balance, email or roles. Your own balances come from the account
- * endpoints, which check ownership.
- */
+/** The other person in a transaction. Leaves out their balance, email and roles. */
 @Data
 public class TransactionPartyResponse {
 

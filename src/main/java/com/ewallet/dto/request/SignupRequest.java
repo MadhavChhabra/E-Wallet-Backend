@@ -6,11 +6,8 @@ import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 /**
- * Data Transfer Object for Signup request.
- *
- * <p>Deliberately has no {@code id} or {@code roles}: an id would make {@code save()} overwrite an
- * existing user, and client-chosen roles would allow self-promotion. Older clients that still send
- * {@code roles} are fine, since unknown JSON fields are ignored.
+ * No id or roles here on purpose, otherwise someone could overwrite another user or
+ * make themselves an admin.
  */
 @Data
 public class SignupRequest {

@@ -8,11 +8,8 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
- * Drops a user's cached {@link UserDetailsImpl} (which carries the password hash) when their
- * credentials change. Without this, login keeps checking the old hash until the cache entry expires.
- *
- * <p>Eviction waits for the commit: evicting first would let a login that lands before the commit
- * re-cache the old hash.
+ * Clears the cached user when the password changes, otherwise the old one keeps
+ * working until the cache expires. Waits for the commit so it is not cached again.
  */
 @Component
 @RequiredArgsConstructor

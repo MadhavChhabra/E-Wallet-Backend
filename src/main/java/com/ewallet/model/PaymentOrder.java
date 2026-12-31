@@ -7,11 +7,7 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/**
- * Records a Razorpay top-up order and its lifecycle. Persisting the order
- * server-side lets us (a) validate the amount at capture time against what we
- * originally created, and (b) make wallet crediting idempotent per payment.
- */
+/** A Razorpay order. Saved so the amount can be checked when the payment comes in. */
 @Getter
 @Setter
 @Entity

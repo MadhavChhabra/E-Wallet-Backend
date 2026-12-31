@@ -19,13 +19,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Seeds reference data (roles and transaction types) that the application needs
- * to function. Runs on every startup but is fully idempotent — it only inserts
- * rows that are missing, so it is safe with {@code ddl-auto=update} in dev and
- * with a pre-migrated schema in prod.
- *
- * <p>Transaction types are seeded in a stable order so that "Transfer" keeps
- * id 1 on a fresh database, matching existing references.
+ * Adds the roles and transaction types if they are missing. "Transfer" has to come
+ * first so it gets id 1.
  */
 @Slf4j(topic = "DataInitializer")
 @Component

@@ -6,7 +6,7 @@ on:
   pull_request:
     branches: [ main, master ]
 
-# Cancel superseded runs on the same ref.
+# Cancel older runs of the same branch
 concurrency:
   group: backend-ci-${{ github.ref }}
   cancel-in-progress: true
@@ -14,7 +14,6 @@ concurrency:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
-    # Hard cap so a hung/looping build can never run forever (typical: 3-6 min).
     timeout-minutes: 20
     steps:
       - name: Checkout
@@ -27,7 +26,7 @@ jobs:
           java-version: '17'
           cache: maven
 
-      - name: Build & test (H2 profile — no external DB needed)
+      - name: Build and test
         run: |
           chmod +x mvnw
           ./mvnw -B -ntp verify

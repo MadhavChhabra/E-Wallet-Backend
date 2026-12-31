@@ -47,11 +47,7 @@ public class PaymentController {
         return ResponseEntity.ok(new ApiResponse<>(Instant.now(clock).toEpochMilli(), SUCCESS, response));
     }
 
-    /**
-     * Razorpay server-to-server webhook. Unauthenticated (Razorpay has no JWT);
-     * the raw body is HMAC-verified against the configured webhook secret. This
-     * is the authoritative crediting path.
-     */
+    /** Razorpay webhook. There is no login here, the signature is checked instead. */
     @PostMapping("/webhook")
     public ResponseEntity<Void> webhook(
             @RequestBody String payload,

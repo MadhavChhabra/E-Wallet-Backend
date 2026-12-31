@@ -80,10 +80,8 @@ public class UserService {
     }
 
     /**
-     * Closes the current user's account for good. Everything personal is erased and every session
-     * ends, but the row, its bank accounts and its transactions stay: each payment also belongs to
-     * the person on the other side, whose history and balance depend on it. They see "Closed
-     * account" from now on. The username and email become free to use again.
+     * Deletes the account. Personal details are erased but the payments stay, because the
+     * other person still needs their history.
      */
     @Transactional
     public void deleteAccount(String password) {

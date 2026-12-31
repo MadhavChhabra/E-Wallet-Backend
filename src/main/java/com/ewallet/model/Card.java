@@ -8,9 +8,8 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 /**
- * A saved payment card. For PCI safety we deliberately store only a masked
- * representation: the last four digits, the detected brand and the expiry. The
- * full PAN and the CVV are never persisted.
+ * A saved card. Only the last four digits, brand and expiry are kept, never the full
+ * number or CVV.
  */
 @Getter
 @Setter

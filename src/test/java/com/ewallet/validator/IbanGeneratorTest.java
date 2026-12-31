@@ -19,7 +19,7 @@ class IbanGeneratorTest {
             assertThat(iban.length()).isBetween(15, 34);
             seen.add(iban);
         }
-        // Random 16-digit BBANs — collisions across 500 should be vanishingly rare.
+        // 500 random numbers, there should be no repeats.
         assertThat(seen).hasSizeGreaterThan(495);
     }
 }

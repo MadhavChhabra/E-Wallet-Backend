@@ -19,11 +19,7 @@ import java.util.Map;
 
 import static com.ewallet.common.Constants.SUCCESS;
 
-/**
- * Image upload and retrieval. Upload requires authentication; retrieval is public
- * but only by the random, unguessable stored filename. Backed by {@link StorageService}
- * (local disk or S3, selected via {@code app.storage.type}).
- */
+/** Profile photos. Uploading needs a login, viewing only needs the random file name. */
 @RestController
 @RequestMapping("/api/v1/images")
 @RequiredArgsConstructor
