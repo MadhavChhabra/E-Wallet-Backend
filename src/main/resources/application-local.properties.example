@@ -8,3 +8,6 @@ spring.datasource.password=your_mysql_password
 # Optional: override JWT secrets locally (must be at least 32 characters)
 # app.security.jwtSecret=your-local-jwt-secret-at-least-32-characters-long
 # app.security.refreshTokenSecret=your-local-refresh-secret-at-least-32-characters-long
+
+# Optional: get password reset codes back in the response, as no email is sent locally
+# app.password-reset.expose-otp=true

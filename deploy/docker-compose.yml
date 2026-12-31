@@ -1,6 +1,4 @@
-# Runs on the EC2 host. `docker compose up -d` brings up MySQL, the app (pulled
-# from GHCR), and Caddy (automatic Let's Encrypt HTTPS for $DOMAIN).
-# Values come from a sibling .env file (see .env.example) — never commit it.
+# MySQL, the app and Caddy for https. Values come from .env, see .env.example
 
 services:
   mysql:
@@ -16,7 +14,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
-    # Keep MySQL modest on a 1 GB box.
+    # The server only has 1 GB of memory
     command: ["--innodb-buffer-pool-size=128M", "--max-connections=50"]
 
   app:
@@ -27,8 +25,7 @@ services:
         condition: service_healthy
     environment:
       SPRING_PROFILES_ACTIVE: prod
-      # No Flyway yet, so let Hibernate create the schema on first boot.
-      # For a real prod, switch to migrations and set this back to 'validate'.
+      # Hibernate creates the tables on first start
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
       DB_URL: jdbc:mysql://mysql:3306/ewallet_new
       DB_USERNAME: root
@@ -44,14 +41,20 @@ services:
       # Google OAuth
       GOOGLE_OAUTH_ENABLED: ${GOOGLE_OAUTH_ENABLED:-false}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
-      # File storage: 'local' (Docker volume below) or 's3'. For s3 the app
-      # reads AWS credentials from the EC2 instance role (default AWS chain),
-      # so no keys are passed here — just the bucket + region.
+      # Photos, on disk or in S3
       APP_STORAGE_TYPE: ${APP_STORAGE_TYPE:-local}
       APP_STORAGE_S3_BUCKET: ${APP_STORAGE_S3_BUCKET:-}
       APP_STORAGE_S3_REGION: ${APP_STORAGE_S3_REGION:-ap-south-1}
-      # Password-reset OTP is logged (no SMTP configured for the demo).
       APP_PASSWORD_RESET_EXPOSE_OTP: ${EXPOSE_OTP:-false}
+      # Email for password reset codes
+      MAIL_ENABLED: ${MAIL_ENABLED:-false}
+      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-${MAIL_USERNAME:-}}
+      MAIL_SMTP_AUTH: "true"
+      MAIL_SMTP_STARTTLS: "true"
     volumes:
       - app-uploads:/app/data/uploads
     expose:

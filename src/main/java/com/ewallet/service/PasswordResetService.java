@@ -20,16 +20,8 @@ import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 
 /**
- * Password reset via emailed one-time password (OTP).
- *
- * <p>Security properties:
- * <ul>
- *   <li>OTPs are stored only as BCrypt hashes.</li>
- *   <li>Requesting a reset for an unknown email returns success without sending
- *       anything, so the endpoint does not leak which emails are registered.</li>
- *   <li>OTPs expire and are attempt-limited to resist brute force.</li>
- *   <li>On successful reset, all refresh tokens are revoked.</li>
- * </ul>
+ * Resets a password with a code sent by email. Only a hash of the code is saved,
+ * it expires, and it stops working after too many wrong tries.
  */
 @Slf4j(topic = "PasswordResetService")
 @Service
@@ -70,15 +62,19 @@ public class PasswordResetService {
         this.mailService = mailService;
     }
 
-    /**
-     * Issues an OTP for the given email. Always succeeds from the caller's
-     * perspective. Returns the OTP only when {@code app.password-reset.expose-otp}
-     * is enabled (dev/test), otherwise {@code null}.
-     */
+    /** Creates a code and emails it. Returns the code only when expose-otp is on (for testing). */
     @Transactional
     public String requestReset(String email) {
-        Optional<User> maybeUser = userRepository.findByEmailIgnoreCase(email.trim());
+        if (!mailService.isEnabled() && !exposeOtp) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                    "We can't send reset codes at the moment. Please try again later.");
+        }
+
+        Optional<User> maybeUser = userRepository.findByEmailIgnoreCase(email.trim())
+                .filter(PasswordResetService::hasInbox);
         if (maybeUser.isEmpty()) {
+            // Takes the same time, so you can't tell who has an account.
+            passwordEncoder.encode(generateOtp());
             log.info("Password reset requested for unknown email (ignored)");
             return null;
         }
@@ -96,21 +92,26 @@ public class PasswordResetService {
         token.setCreatedAt(Instant.now());
         tokenRepository.save(token);
 
-        mailService.send(user.getEmail(), "Your E-Wallet password reset code",
-                "Your one-time password is " + otp + ". It expires in " + otpExpiryMinutes + " minutes. "
-                        + "If you did not request this, you can ignore this email.");
+        mailService.sendAfterCommit(user.getEmail(), "Your E-Wallet code", """
+                Hi %s,
+
+                %s is your code to choose a new E-Wallet password. It works for %d minutes.
+
+                If you didn't ask for this, you can ignore this email. Your password stays the same.
+                """.formatted(user.getFirstName(), otp, otpExpiryMinutes));
 
         log.info("Issued password reset OTP for userId={}", user.getId());
         return exposeOtp ? otp : null;
     }
 
+    /** Demo addresses are made up, so an email to one would only bounce. */
+    private static boolean hasInbox(User user) {
+        return !user.getEmail().endsWith(DemoService.EMAIL_DOMAIN);
+    }
+
     /**
-     * Verifies an OTP without consuming it, so the client can gate the
-     * new-password screen. Increments the attempt counter on failure.
-     *
-     * <p>A wrong code is reported by throwing, and a plain {@code @Transactional}
-     * would roll back the attempt it just recorded, leaving guessing unlimited.
-     * {@code noRollbackFor} keeps the attempt (and the lock-out) committed.
+     * Checks the code without using it up. noRollbackFor is needed because a wrong code
+     * throws, and the rollback would also undo the attempt count.
      */
     @Transactional(noRollbackFor = ResponseStatusException.class)
     public void verifyOtp(String email, String otp) {

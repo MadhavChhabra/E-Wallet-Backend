@@ -20,9 +20,7 @@ import java.util.Map;
 
 import static com.ewallet.common.Constants.SUCCESS;
 
-/**
- * Public password-reset flow: request OTP → verify OTP → confirm new password.
- */
+/** Forgot password: ask for a code, check it, then set a new password. */
 @RestController
 @RequestMapping("/api/v1/auth/password-reset")
 @RequiredArgsConstructor

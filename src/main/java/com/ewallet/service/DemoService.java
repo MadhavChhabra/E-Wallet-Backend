@@ -23,18 +23,15 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Provisions a fresh, pre-populated demo account so a first-time visitor lands on
- * a filled dashboard (accounts with balances + realistic transaction history)
- * instead of an empty one. Each call creates an isolated user, so concurrent
- * demo visitors never interfere with each other.
- *
- * <p>Seeding runs through the real services (create account, transfer, deposit,
- * withdraw) under a temporary security context, so the data is authentic —
- * balances reconcile and transactions are genuine.
+ * Creates a new demo user with some money and history. It goes through the normal
+ * services so the balances always add up.
  */
 @Slf4j(topic = "DemoService")
 @Service
 public class DemoService {
+
+    /** Demo users get an address here. Nobody can receive email at it. */
+    static final String EMAIL_DOMAIN = "@ewallet.demo";
 
     private final UserRepository userRepository;
     private final RoleService roleService;
@@ -80,7 +77,7 @@ public class DemoService {
         String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 8);
         User user = new User();
         user.setUsername("demo_" + suffix);
-        user.setEmail("demo_" + suffix + "@ewallet.demo");
+        user.setEmail("demo_" + suffix + EMAIL_DOMAIN);
         user.setFirstName("Demo");
         user.setLastName("User");
         user.setPassword(User.NO_PASSWORD);
